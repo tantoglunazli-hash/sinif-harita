@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SınıfHarita — Günlük Aktivite Takibi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-card: #1a1a1a;
+            --border: #2a2a2a;
+            --text-primary: #f5f5f5;
+            --text-secondary: #a0a0a0;
+            --accent: #7c3aed;
+            --accent-hover: #6d28d9;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+        }
+
+        html, body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 30px 0;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        }
+
+        header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* View Toggle */
+        .view-toggle {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-toggle {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-toggle.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .btn-toggle:hover:not(.active) {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        /* Panel */
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 768px) {
+            .grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (min-width: 1024px) {
+            .grid { grid-template-columns: 2fr 1fr; }
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-success:hover {
+            background: #16a34a;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            font-size: 12px;
+            padding: 6px 10px;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-copy {
+            background: var(--info);
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background: #2563eb;
+        }
+
+        /* Card */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .card-header p {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* Activity Categories */
+        .category-badges {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .category-badge {
+            padding: 8px 12px;
+            border: 2px solid var(--border);
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .category-badge:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .category-badge.selected {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .category-badge.yemek { --category-color: #f59e0b; }
+        .category-badge.uyku { --category-color: #8b5cf6; }
+        .category-badge.etkinlik { --category-color: #06b6d4; }
+        .category-badge.not { --category-color: #10b981; }
+
+        /* Activity Item */
+        .activity-item {
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--accent);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+
+        .activity-item.yemek { border-left-color: #f59e0b; }
+        .activity-item.uyku { border-left-color: #8b5cf6; }
+        .activity-item.etkinlik { border-left-color: #06b6d4; }
+        .activity-item.not { border-left-color: #10b981; }
+
+        .activity-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .activity-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .activity-badge.yemek { background: #f59e0b; }
+        .activity-badge.uyku { background: #8b5cf6; }
+        .activity-badge.etkinlik { background: #06b6d4; }
+        .activity-badge.not { background: #10b981; }
+
+        .activity-title {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .activity-detail {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .activity-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .activity-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .activity-empty svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        /* Share Code */
+        .share-box {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(99, 102, 241, 0.1));
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .share-box p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .code-display {
+            background: var(--bg-secondary);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            color: var(--accent);
+        }
+
+        /* Date Picker */
+        .date-picker {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .date-btn {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .date-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .date-btn:hover:not(.active) {
+            border-color: var(--accent);
+        }
+
+        /* Info Box */
+        .info-box {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(99, 102, 241, 0.1));
+            border-left: 4px solid var(--info);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .info-box p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background: var(--bg-secondary);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Success Message */
+        .success-banner {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+            animation: slideIn 0.3s ease;
+            z-index: 2000;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            header {
+                padding: 20px 0;
+                margin-bottom: 24px;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .category-badges {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>📚 SınıfHarita</h1>
+            <p>Günlük aktivite takip sistemi — Öğretmen & Veliler</p>
+            <div class="view-toggle">
+                <button class="btn-toggle active" onclick="switchView('teacher')">👩‍🏫 Öğretmen</button>
+                <button class="btn-toggle" onclick="switchView('parent')">👨‍👩‍👧 Veli</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ÖĞRETMEN PANELİ -->
+    <div id="teacher-panel" class="panel active">
+        <div class="container">
+            <div class="grid">
+                <!-- Sol: Aktivite Ekleme -->
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2>Aktivite Ekle</h2>
+                                <p id="teacher-date"></p>
+                            </div>
+                        </div>
+
+                        <!-- Sınıf Bilgileri -->
+                        <div class="form-group">
+                            <label>Sınıf Adı</label>
+                            <input type="text" id="classname" placeholder="Örn: Ayıcıklar Sınıfı" value="Ayıcıklar Sınıfı">
+                        </div>
+
+                        <!-- Kategori Seçimi -->
+                        <div class="form-group">
+                            <label>Kategori</label>
+                            <div class="category-badges" id="category-selector">
+                                <button class="category-badge selected" data-category="yemek">🍽️ Yemek</button>
+                                <button class="category-badge" data-category="uyku">😴 Uyku</button>
+                                <button class="category-badge" data-category="etkinlik">🎨 Etkinlik</button>
+                                <button class="category-badge" data-category="not">📝 Not</button>
+                            </div>
+                        </div>
+
+                        <!-- Başlık -->
+                        <div class="form-group">
+                            <label>Başlık</label>
+                            <input type="text" id="activity-title" placeholder="Örn: Kahvaltı - Sütlü gözleme">
+                        </div>
+
+                        <!-- Detay -->
+                        <div class="form-group">
+                            <label>Detay / Notlar</label>
+                            <textarea id="activity-detail" placeholder="Çocuk nasıl hissetmiş? Neler söyledi?"></textarea>
+                        </div>
+
+                        <!-- Saat -->
+                        <div class="form-group">
+                            <label>Saat</label>
+                            <input type="time" id="activity-time">
+                        </div>
+
+                        <button class="btn btn-primary" onclick="addActivity()">➕ Aktivite Ekle</button>
+                    </div>
+
+                    <!-- Paylaşılabilir Kod -->
+                    <div class="card" style="margin-top: 24px;">
+                        <div class="card-header">
+                            <h2>Velilere Paylaş</h2>
+                        </div>
+                        <div class="share-box">
+                            <p>Bu kodu velilere verin — uygulamaya erişebilecekler.</p>
+                            <div class="code-display" id="share-code">NALAN2605</div>
+                            <button class="btn btn-copy" onclick="copyShareCode()">📋 Kodu Kopyala</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ: Günlük Aktiviteler -->
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2>Bugünün Aktiviteleri</h2>
+                                <p id="activity-count">0 aktivite</p>
+                            </div>
+                        </div>
+
+                        <!-- Tarih Seçimi -->
+                        <div class="date-picker" id="teacher-date-picker"></div>
+
+                        <!-- İstatistikler -->
+                        <div class="stats" id="teacher-stats"></div>
+
+                        <!-- Aktiviteler Listesi -->
+                        <div id="teacher-activities-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VELİ PANELİ -->
+    <div id="parent-panel" class="panel">
+        <div class="container">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div id="parent-auth" style="display: none;">
+                    <div class="card-header">
+                        <h2>Sınıfa Erişim</h2>
+                    </div>
+
+                    <div class="info-box">
+                        <p>Öğretmenden aldığınız kodu girin.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Paylaşılabilir Kod</label>
+                        <input type="text" id="parent-code-input" placeholder="Örn: NALAN2605" maxlength="10" style="text-transform: uppercase;">
+                    </div>
+
+                    <button class="btn btn-primary" onclick="validateParentCode()">✓ Erişim Sağla</button>
+                </div>
+
+                <div id="parent-view" style="display: none;">
+                    <div class="card-header">
+                        <div>
+                            <h2 id="parent-class-name">Ayıcıklar Sınıfı</h2>
+                            <p id="parent-date"></p>
+                        </div>
+                        <button class="btn btn-secondary btn-small" onclick="parentLogout()">Çıkış</button>
+                    </div>
+
+                    <!-- Tarih Seçimi -->
+                    <div class="date-picker" id="parent-date-picker"></div>
+
+                    <!-- İstatistikler -->
+                    <div class="stats" id="parent-stats"></div>
+
+                    <!-- Aktiviteler Listesi -->
+                    <div id="parent-activities-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== VERİ YÖNETİMİ ==========
+        const STORAGE_KEY = 'sinif-harita-data';
+        const PARENT_SESSION_KEY = 'sinif-harita-parent-session';
+
+        let currentCategory = 'yemek';
+        let selectedDate = new Date();
+        let parentSelectedDate = new Date();
+
+        // Başlangıç: localStorage'ı initialize et
+        function initializeData() {
+            const exists = localStorage.getItem(STORAGE_KEY);
+            if (!exists) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    className: 'Ayıcıklar Sınıfı',
+                    shareCode: generateShareCode(),
+                    activities: [],
+                    createdAt: new Date().toISOString()
+                }));
+            }
+        }
+
+        function generateShareCode() {
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const numbers = '0123456789';
+            let code = '';
+            for (let i = 0; i < 4; i++) {
+                code += letters.charAt(Math.floor(Math.random() * letters.length));
+            }
+            code += numbers.charAt(Math.floor(Math.random() * numbers.length));
+            code += numbers.charAt(Math.floor(Math.random() * numbers.length));
+            code += numbers.charAt(Math.floor(Math.random() * numbers.length));
+            return code;
+        }
+
+        function getData() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY));
+        }
+
+        function saveData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        // ========== UI FONKSİYONLARI ==========
+        function switchView(view) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.btn-toggle').forEach(b => b.classList.remove('active'));
+
+            if (view === 'teacher') {
+                document.getElementById('teacher-panel').classList.add('active');
+                document.querySelector('[onclick="switchView(\'teacher\')"]').classList.add('active');
+                refreshTeacherView();
+            } else {
+                document.getElementById('parent-panel').classList.add('active');
+                document.querySelector('[onclick="switchView(\'parent\')"]').classList.add('active');
+                checkParentSession();
+            }
+        }
+
+        // ========== ÖĞRETMEN PANELİ ==========
+        function refreshTeacherView() {
+            const data = getData();
+            
+            // Tarih başlığı
+            document.getElementById('teacher-date').textContent = formatDate(new Date());
+            document.getElementById('share-code').textContent = data.shareCode;
+            document.getElementById('classname').value = data.className;
+
+            // Tarih seçici
+            renderDatePicker('teacher');
+
+            // Aktiviteleri render et
+            renderTeacherActivities();
+
+            // İstatistikler
+            renderTeacherStats();
+        }
+
+        function renderTeacherActivities() {
+            const data = getData();
+            const dateStr = selectedDate.toISOString().split('T')[0];
+            const dayActivities = data.activities.filter(a => a.date === dateStr).sort((a, b) => b.createdAt - a.createdAt);
+
+            const container = document.getElementById('teacher-activities-list');
+            document.getElementById('activity-count').textContent = `${dayActivities.length} aktivite`;
+
+            if (dayActivities.length === 0) {
+                container.innerHTML = '<div class="activity-empty">📪 Bugün henüz aktivite yok</div>';
+                return;
+            }
+
+            container.innerHTML = dayActivities.map(activity => `
+                <div class="activity-item ${activity.category}">
+                    <div style="flex: 1;">
+                        <div class="activity-header">
+                            <span class="activity-badge ${activity.category}">${getCategoryEmoji(activity.category)} ${getCategoryName(activity.category)}</span>
+                            <span class="activity-time">${activity.time || '--:--'}</span>
+                        </div>
+                        <div class="activity-title">${activity.title}</div>
+                        ${activity.detail ? `<div class="activity-detail">${activity.detail}</div>` : ''}
+                    </div>
+                    <div class="activity-actions">
+                        <button class="btn btn-danger" onclick="deleteActivity('${activity.id}')">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTeacherStats() {
+            const data = getData();
+            const dateStr = selectedDate.toISOString().split('T')[0];
+            const dayActivities = data.activities.filter(a => a.date === dateStr);
+
+            const categories = {
+                yemek: dayActivities.filter(a => a.category === 'yemek').length,
+                uyku: dayActivities.filter(a => a.category === 'uyku').length,
+                etkinlik: dayActivities.filter(a => a.category === 'etkinlik').length,
+                not: dayActivities.filter(a => a.category === 'not').length,
+            };
+
+            document.getElementById('teacher-stats').innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-value">${categories.yemek}</div>
+                    <div class="stat-label">Yemek</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${categories.uyku}</div>
+                    <div class="stat-label">Uyku</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${categories.etkinlik}</div>
+                    <div class="stat-label">Etkinlik</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${categories.not}</div>
+                    <div class="stat-label">Not</div>
+                </div>
+            `;
+        }
+
+        function addActivity() {
+            const title = document.getElementById('activity-title').value.trim();
+            const detail = document.getElementById('activity-detail').value.trim();
+            const time = document.getElementById('activity-time').value;
+
+            if (!title) {
+                alert('Başlık yazınız!');
+                return;
+            }
+
+            const data = getData();
+            const activity = {
+                id: 'act_' + Date.now(),
+                date: selectedDate.toISOString().split('T')[0],
+                category: currentCategory,
+                title,
+                detail,
+                time,
+                createdAt: Date.now()
+            };
+
+            data.activities.push(activity);
+            saveData(data);
+
+            // Form temizle
+            document.getElementById('activity-title').value = '';
+            document.getElementById('activity-detail').value = '';
+            document.getElementById('activity-time').value = '';
+
+            // Ekranı güncelle
+            renderTeacherActivities();
+            renderTeacherStats();
+
+            showSuccessMessage('✓ Aktivite eklendi');
+        }
+
+        function deleteActivity(id) {
+            if (!confirm('Aktiviteyi silmek istediğinizden emin misiniz?')) return;
+
+            const data = getData();
+            data.activities = data.activities.filter(a => a.id !== id);
+            saveData(data);
+
+            renderTeacherActivities();
+            renderTeacherStats();
+            showSuccessMessage('✓ Aktivite silindi');
+        }
+
+        // ========== VELİ PANELİ ==========
+        function checkParentSession() {
+            const session = sessionStorage.getItem(PARENT_SESSION_KEY);
+            const authDiv = document.getElementById('parent-auth');
+            const viewDiv = document.getElementById('parent-view');
+
+            if (session) {
+                authDiv.style.display = 'none';
+                viewDiv.style.display = 'block';
+                refreshParentView();
+            } else {
+                authDiv.style.display = 'block';
+                viewDiv.style.display = 'none';
+            }
+        }
+
+        function validateParentCode() {
+            const code = document.getElementById('parent-code-input').value.toUpperCase().trim();
+            const data = getData();
+
+            if (code === data.shareCode) {
+                sessionStorage.setItem(PARENT_SESSION_KEY, JSON.stringify({ code, validatedAt: Date.now() }));
+                checkParentSession();
+                showSuccessMessage('✓ Erişim başarılı!');
+            } else {
+                alert('❌ Kod yanlış! Lütfen öğretmenden doğru kodu alınız.');
+            }
+        }
+
+        function parentLogout() {
+            sessionStorage.removeItem(PARENT_SESSION_KEY);
+            document.getElementById('parent-code-input').value = '';
+            checkParentSession();
+        }
+
+        function refreshParentView() {
+            const data = getData();
+            
+            document.getElementById('parent-date').textContent = formatDate(new Date());
+            document.getElementById('parent-class-name').textContent = data.className;
+
+            renderDatePicker('parent');
+            renderParentActivities();
+            renderParentStats();
+        }
+
+        function renderParentActivities() {
+            const data = getData();
+            const dateStr = parentSelectedDate.toISOString().split('T')[0];
+            const dayActivities = data.activities.filter(a => a.date === dateStr).sort((a, b) => b.createdAt - a.createdAt);
+
+            const container = document.getElementById('parent-activities-list');
+
+            if (dayActivities.length === 0) {
+                container.innerHTML = '<div class="activity-empty">📪 Bu tarihte aktivite yok</div>';
+                return;
+            }
+
+            container.innerHTML = dayActivities.map(activity => `
+                <div class="activity-item ${activity.category}">
+                    <div style="flex: 1;">
+                        <div class="activity-header">
+                            <span class="activity-badge ${activity.category}">${getCategoryEmoji(activity.category)} ${getCategoryName(activity.category)}</span>
+                            <span class="activity-time">${activity.time || '--:--'}</span>
+                        </div>
+                        <div class="activity-title">${activity.title}</div>
+                        ${activity.detail ? `<div class="activity-detail">${activity.detail}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderParentStats() {
+            const data = getData();
+            const dateStr = parentSelectedDate.toISOString().split('T')[0];
+            const dayActivities = data.activities.filter(a => a.date === dateStr);
+
+            const categories = {
+                yemek: dayActivities.filter(a => a.category === 'yemek').length,
+                uyku: dayActivities.filter(a => a.category === 'uyku').length,
+                etkinlik: dayActivities.filter(a => a.category === 'etkinlik').length,
+                not: dayActivities.filter(a => a.category === 'not').length,
+            };
+
+            document.getElementById('parent-stats').innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-value">${categories.yemek}</div>
+                    <div class="stat-label">Yemek</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${categories.uyku}</div>
+                    <div class="stat-label">Uyku</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${categories.etkinlik}</div>
+                    <div class="stat-label">Etkinlik</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${categories.not}</div>
+                    <div class="stat-label">Not</div>
+                </div>
+            `;
+        }
+
+        // ========== UTILITY FONKSİYONLARI ==========
+        function getCategoryEmoji(category) {
+            const emojis = {
+                yemek: '🍽️',
+                uyku: '😴',
+                etkinlik: '🎨',
+                not: '📝'
+            };
+            return emojis[category] || '📌';
+        }
+
+        function getCategoryName(category) {
+            const names = {
+                yemek: 'Yemek',
+                uyku: 'Uyku',
+                etkinlik: 'Etkinlik',
+                not: 'Not'
+            };
+            return names[category] || 'Bilinmiyor';
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString('tr-TR', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        function renderDatePicker(view) {
+            const today = new Date();
+            const dates = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(d.getDate() - i);
+                dates.push(d);
+            }
+
+            const currentSelected = view === 'teacher' ? selectedDate : parentSelectedDate;
+            const html = dates.map(d => {
+                const isSelected = d.toISOString().split('T')[0] === currentSelected.toISOString().split('T')[0];
+                const dateStr = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+                return `<button class="date-btn ${isSelected ? 'active' : ''}" onclick="switchDate('${d.toISOString().split('T')[0]}', '${view}')">${dateStr}</button>`;
+            }).join('');
+
+            document.getElementById(view + '-date-picker').innerHTML = html;
+        }
+
+        function switchDate(dateStr, view) {
+            const date = new Date(dateStr + 'T00:00:00');
+            if (view === 'teacher') {
+                selectedDate = date;
+                renderTeacherActivities();
+                renderTeacherStats();
+            } else {
+                parentSelectedDate = date;
+                renderParentActivities();
+                renderParentStats();
+            }
+            renderDatePicker(view);
+        }
+
+        function copyShareCode() {
+            const code = document.getElementById('share-code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                showSuccessMessage('✓ Kod kopyalandı!');
+            });
+        }
+
+        function showSuccessMessage(text) {
+            const banner = document.createElement('div');
+            banner.className = 'success-banner';
+            banner.textContent = text;
+            document.body.appendChild(banner);
+            setTimeout(() => banner.remove(), 3000);
+        }
+
+        // ========== KATEGORİ SEÇİCİ ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeData();
+            refreshTeacherView();
+
+            document.querySelectorAll('[data-category]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('[data-category]').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    currentCategory = this.dataset.category;
+                });
+            });
+        });
+    </script>
+</body>
+</html>
