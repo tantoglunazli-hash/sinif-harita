@@ -12,18 +12,18 @@
         }
 
         :root {
-            --bg-primary: #0a0a0a;
-            --bg-secondary: #141414;
-            --bg-card: #1a1a1a;
-            --border: #2a2a2a;
-            --text-primary: #f5f5f5;
-            --text-secondary: #a0a0a0;
-            --accent: #7c3aed;
-            --accent-hover: #6d28d9;
-            --success: #22c55e;
+            --bg-primary: #1e180f;
+            --bg-secondary: #2e220f;
+            --bg-card: #3a2b17;
+            --border: #6c4420;
+            --text-primary: #fffbe8;
+            --text-secondary: #dec9a1;
+            --accent: #fb8d1c;
+            --accent-hover: #f15d07;
+            --success: #28a745;
             --warning: #f59e0b;
             --danger: #ef4444;
-            --info: #3b82f6;
+            --info: #10b981;
         }
 
         html, body {
@@ -298,10 +298,10 @@
             border-color: var(--accent);
         }
 
-        .category-badge.yemek { --category-color: #f59e0b; }
-        .category-badge.uyku { --category-color: #8b5cf6; }
-        .category-badge.etkinlik { --category-color: #06b6d4; }
-        .category-badge.not { --category-color: #10b981; }
+        .category-badge.yemek { --category-color: #fb8d1c; }
+        .category-badge.uyku { --category-color: #34d46f; }
+        .category-badge.etkinlik { --category-color: #a3e635; }
+        .category-badge.not { --category-color: #f59e0b; }
 
         /* Activity Item */
         .activity-item {
@@ -315,10 +315,10 @@
             align-items: start;
         }
 
-        .activity-item.yemek { border-left-color: #f59e0b; }
-        .activity-item.uyku { border-left-color: #8b5cf6; }
-        .activity-item.etkinlik { border-left-color: #06b6d4; }
-        .activity-item.not { border-left-color: #10b981; }
+        .activity-item.yemek { border-left-color: #fb8d1c; }
+        .activity-item.uyku { border-left-color: #34d46f; }
+        .activity-item.etkinlik { border-left-color: #a3e635; }
+        .activity-item.not { border-left-color: #f59e0b; }
 
         .activity-header {
             display: flex;
@@ -336,10 +336,10 @@
             color: white;
         }
 
-        .activity-badge.yemek { background: #f59e0b; }
-        .activity-badge.uyku { background: #8b5cf6; }
-        .activity-badge.etkinlik { background: #06b6d4; }
-        .activity-badge.not { background: #10b981; }
+        .activity-badge.yemek { background: #fb8d1c; }
+        .activity-badge.uyku { background: #34d46f; }
+        .activity-badge.etkinlik { background: #a3e635; }
+        .activity-badge.not { background: #f59e0b; }
 
         .activity-title {
             font-weight: 600;
@@ -596,8 +596,20 @@
 
                         <!-- Sınıf Bilgileri -->
                         <div class="form-group">
-                            <label>Sınıf Adı</label>
-                            <input type="text" id="classname" placeholder="Örn: Ayıcıklar Sınıfı" value="Ayıcıklar Sınıfı">
+                            <label>Sınıf Adı (opsiyonel)</label>
+                            <input type="text" id="classname" placeholder="Örn: Ayıcıklar Sınıfı (boş bırakılabilir)">
+                            <p style="font-size:12px;color:var(--text-secondary);margin-top:6px">Sınıf adı boş bırakılabilir, sistem otomatik sınıf adı kullanır.</p>
+                        </div>
+
+                        <!-- Çocuk Listesi -->
+                        <div class="card" style="margin-bottom:20px;background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.15);">
+                            <div class="card-header">
+                                <h2>Çocuklar</h2>
+                                <button class="btn btn-success btn-small" onclick="addChildEntry()">➕ Çocuk Ekle</button>
+                            </div>
+                            <div id="child-list" style="display:grid;gap:10px;">
+                                <!-- Dinamik çocuk satırları eklenecek -->
+                            </div>
                         </div>
 
                         <!-- Kategori Seçimi -->
@@ -728,6 +740,7 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
                     className: 'Ayıcıklar Sınıfı',
                     shareCode: generateShareCode(),
+                    children: [],
                     activities: [],
                     createdAt: new Date().toISOString()
                 }));
@@ -755,6 +768,87 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
         }
 
+        function addChildEntry(name = '', photo = '') {
+            const childList = document.getElementById('child-list');
+            const childId = 'child_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+
+            const childCard = document.createElement('div');
+            childCard.className = 'activity-item';
+            childCard.style.alignItems = 'center';
+            childCard.style.gap = '12px';
+            childCard.id = childId;
+            childCard.innerHTML = `
+                <div style="flex:1; display:grid; grid-template-columns: 1fr 120px; gap:10px; align-items:center;">
+                    <input class="child-name" type="text" placeholder="Çocuk Adı" value="${name}">
+                    <label style="border:1px solid var(--border); padding:6px; border-radius:8px; cursor:pointer; text-align:center; font-size:12px; background: rgba(255,255,255,0.05)">Fotoğraf seç
+                        <input class="child-photo-input" type="file" accept="image/png,image/jpeg,image/webp" style="display:none">
+                    </label>
+                </div>
+                <img src="${photo}" class="child-photo-preview" style="width:54px;height:54px;border-radius:8px;object-fit:cover;display:${photo ? 'block' : 'none'};" alt="">
+                <button class="btn btn-danger btn-small" style="height:34px;min-width:34px;padding:0;" onclick="removeChildEntry('${childId}')">✕</button>
+            `;
+
+            childList.appendChild(childCard);
+
+            const fileInput = childCard.querySelector('.child-photo-input');
+            const preview = childCard.querySelector('.child-photo-preview');
+
+            fileInput.addEventListener('change', e => {
+                const file = e.target.files[0];
+                if (!file) return;
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('Fotoğraf maksimum 10MB olmalıdır.');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    preview.src = ev.target.result;
+                    preview.style.display = 'block';
+                    saveChildrenData();
+                };
+                reader.readAsDataURL(file);
+            });
+
+            const nameInput = childCard.querySelector('.child-name');
+            nameInput.addEventListener('input', saveChildrenData);
+
+            const removeBtn = childCard.querySelector('.btn-danger');
+            removeBtn.addEventListener('click', () => saveChildrenData());
+        }
+
+        function removeChildEntry(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.remove();
+                saveChildrenData();
+            }
+        }
+
+        function getChildrenFromInputs() {
+            const list = [];
+            document.querySelectorAll('#child-list .activity-item').forEach(item => {
+                const name = item.querySelector('.child-name')?.value.trim();
+                const photo = item.querySelector('.child-photo-preview')?.src || '';
+                if (name) list.push({ name, photo });
+            });
+            return list;
+        }
+
+        function saveChildrenData() {
+            const data = getData();
+            data.children = getChildrenFromInputs();
+            saveData(data);
+            renderTeacherStats();
+        }
+
+        function renderChildren() {
+            const data = getData();
+            const childList = document.getElementById('child-list');
+            childList.innerHTML = '';
+            if (!data.children || !data.children.length) return;
+            data.children.forEach(c => addChildEntry(c.name, c.photo));
+        }
+
         // ========== UI FONKSİYONLARI ==========
         function switchView(view) {
             document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
@@ -778,7 +872,18 @@
             // Tarih başlığı
             document.getElementById('teacher-date').textContent = formatDate(new Date());
             document.getElementById('share-code').textContent = data.shareCode;
-            document.getElementById('classname').value = data.className;
+            document.getElementById('classname').value = data.className || '';
+
+            // Sınıf adı değişikliği kaydet
+            document.getElementById('classname').oninput = function() {
+                const d = getData();
+                d.className = this.value.trim();
+                saveData(d);
+                document.getElementById('parent-class-name').textContent = d.className || 'Sınıf';
+            };
+
+            // Çocuk listesi güncelle
+            renderChildren();
 
             // Tarih seçici
             renderDatePicker('teacher');
@@ -939,7 +1044,7 @@
             const data = getData();
             
             document.getElementById('parent-date').textContent = formatDate(new Date());
-            document.getElementById('parent-class-name').textContent = data.className;
+            document.getElementById('parent-class-name').textContent = data.className || 'Sınıf';
 
             renderDatePicker('parent');
             renderParentActivities();
